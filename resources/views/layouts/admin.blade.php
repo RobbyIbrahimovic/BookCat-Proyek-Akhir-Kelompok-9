@@ -30,11 +30,7 @@
 
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
                 <div class="w-10 h-10 rounded-xl bg-[#477A25] text-[#E3EE9D] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6l3 3h10l3-3v11a3 3 0 01-3 3H7a3 3 0 01-3-3V6z"/>
-                        <circle cx="9.5" cy="13" r="1" fill="currentColor"/>
-                        <circle cx="14.5" cy="13" r="1" fill="currentColor"/>
-                    </svg>
+                    <span class="text-2xl leading-none" aria-hidden="true">🍰</span>
                 </div>
                 <div>
                     <span class="font-brand text-2xl font-bold text-[#2C5918] tracking-tight">BookCat</span>
