@@ -7,11 +7,11 @@
     <div class="rounded-3xl bg-[#477A25] text-[#E3EE9D] p-6 sm:p-8 mb-8 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
             <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold border border-[#E3EE9D]/40 mb-3">
-                Signature Matcha & Pistachio Catering
+                Catering Kue dan Roti — BookCat
             </span>
             <h1 class="font-brand text-3xl sm:text-4xl text-[#E3EE9D]">Dashboard Pengelola BookCat</h1>
             <p class="text-sm sm:text-base text-[#E3EE9D]/90 mt-1.5 max-w-2xl">
-                Kelola katalog menu catering, tentukan menu rekomendasi utama di halaman depan, dan pantau status pesanan pelanggan secara real-time.
+                Kelola katalog menu catering dan tentukan menu rekomendasi utama di halaman depan.
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -19,15 +19,17 @@
                class="px-6 py-3 rounded-full bg-[#E3EE9D] text-[#2C5918] font-bold text-sm hover:bg-white transition shadow-sm">
                 + Tambah Menu Baru
             </a>
+            {{-- matiin sementara sampe order jadi
             <a href="{{ route('admin.report') }}"
                class="px-6 py-3 rounded-full bg-[#2C5918] text-[#E3EE9D] font-semibold text-sm border border-[#E3EE9D]/30 hover:bg-[#1f4010] transition">
                 Lihat Laporan Penjualan
             </a>
+            --}}
         </div>
     </div>
 
     {{-- ringkasan statistik --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
         <div class="rounded-3xl bg-[#B5D352] border border-[#477A25]/30 p-5">
             <p class="text-xs font-bold uppercase tracking-wider text-[#2C5918]/80">Total Katalog Menu</p>
             <p class="font-brand text-3xl text-[#2C5918] mt-1">{{ $stats['total_menu'] }} Item</p>
@@ -36,6 +38,7 @@
             <p class="text-xs font-bold uppercase tracking-wider text-[#2C5918]/80">Menu Rekomendasi</p>
             <p class="font-brand text-3xl text-[#2C5918] mt-1">{{ $stats['menu_recommended'] }} Terpilih</p>
         </div>
+        {{-- matiin sementara sampe order jadi
         <div class="rounded-3xl bg-[#B5D352] border border-[#477A25]/30 p-5">
             <p class="text-xs font-bold uppercase tracking-wider text-[#2C5918]/80">Pesanan Aktif</p>
             <p class="font-brand text-3xl text-[#2C5918] mt-1">{{ $stats['pesanan_aktif'] }} Order</p>
@@ -46,6 +49,7 @@
                 Rp {{ number_format($stats['total_pendapatan'], 0, ',', '.') }}
             </p>
         </div>
+        --}}
     </div>
 
     {{-- manjemen menu catring(crud) --}}
@@ -145,7 +149,7 @@
         </div>
     </section>
 
-    {{-- monitoring & update status pesanan msk --}}
+    {{-- nonaktif dlu smp order jadi 
     <section class="rounded-3xl bg-[#B5D352] border border-[#477A25]/40 p-6 sm:p-8 shadow-sm">
         <div class="mb-6">
             <h2 class="font-brand text-2xl sm:text-3xl text-[#2C5918]">Daftar Pesanan Masuk</h2>
@@ -227,4 +231,5 @@
             </table>
         </div>
     </section>
+    --}}
 @endsection

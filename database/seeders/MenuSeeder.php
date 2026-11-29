@@ -11,46 +11,73 @@ class MenuSeeder extends Seeder
     {
         $menus = [
             [
-                'nama_menu' => 'Matcha Mille Crepe',
-                'deskripsi' => '20 lapis crepe lembut dengan krim Uji matcha autentik khas BookCat.',
-                'harga' => 20000,
+                'nama_menu' => 'Brownies Kukus',
+                'deskripsi' => 'Brownies kukus rasa cokelat yang mmuach.',
+                'harga' => 6000,
                 'foto_menu' => null,
                 'is_recommended' => true,
             ],
             [
-                'nama_menu' => 'Pistachio Cream Tart',
-                'deskripsi' => 'Pie renyah gurih dengan isian custard pistachio panggang premium.',
-                'harga' => 20000,
+                'nama_menu' => 'Kue Pastel',
+                'deskripsi' => 'Kue pastel berisi sayuran, daging ayam, dan juga telur',
+                'harga' => 8000,
                 'foto_menu' => null,
                 'is_recommended' => true,
             ],
             [
-                'nama_menu' => 'Pandan Chiffon Roll',
-                'deskripsi' => 'Bolu gulung pandan super ringan dengan krim kelapa segar alami.',
-                'harga' => 20000,
+                'nama_menu' => 'Kue Bikang',
+                'deskripsi' => 'Kue bikang dengan rasa manis dan beragam warna',
+                'harga' => 5000,
                 'foto_menu' => null,
                 'is_recommended' => true,
             ],
             [
-                'nama_menu' => 'Matcha Catering Box (Isi 12)',
-                'deskripsi' => 'Paket hampers catering berisi kombinasi Matcha Crepe & Tart untuk acara spesial.',
-                'harga' => 225000,
+                'nama_menu' => 'Donat',
+                'deskripsi' => 'Donat dengan berbagai topping.',
+                'harga' => 7000,
                 'foto_menu' => null,
                 'is_recommended' => false,
             ],
             [
-                'nama_menu' => 'Pistachio Opera Cake Whole',
-                'deskripsi' => 'Kue loyang utuh 20x20 cm berlapis ganache cokelat putih dan pasta pistachio.',
-                'harga' => 185000,
+                'nama_menu' => 'Kue Tok',
+                'deskripsi' => 'Kue tok dengan rasa manis dan warna menarik.',
+                'harga' => 5000,
+                'foto_menu' => null,
+                'is_recommended' => false,
+            ],
+            [
+                'nama_menu' => 'Lemper',
+                'deskripsi' => 'Lemper yang mengenyangkan.',
+                'harga' => 6000,
+                'foto_menu' => null,
+                'is_recommended' => false,
+            ],
+            [
+                'nama_menu' => 'Kue Sus',
+                'deskripsi' => 'Kue sus dengan isian krim manis.',
+                'harga' => 6000,
+                'foto_menu' => null,
+                'is_recommended' => false,
+            ],
+            [
+                'nama_menu' => 'Kue Lumpia',
+                'deskripsi' => 'Kue lumpia isian sayur',
+                'harga' => 5000,
                 'foto_menu' => null,
                 'is_recommended' => false,
             ],
         ];
 
         foreach ($menus as $menu) {
+            $attributes = $menu;
+
+            if ($attributes['foto_menu'] === null) {
+                unset($attributes['foto_menu']);
+            }
+
             Menu::updateOrCreate(
                 ['nama_menu' => $menu['nama_menu']],
-                $menu
+                $attributes
             );
         }
     }

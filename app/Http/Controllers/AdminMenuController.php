@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
-use App\Models\Order;
+// use App\Models\Order; // Temporarily disabled until the Order model is ready.
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -22,18 +22,22 @@ class AdminMenuController extends Controller
             ->paginate(8)
             ->withQueryString();
 
+        /*
         $orders = Order::with(['user', 'orderDetails.menu'])
             ->latest('id_order')
             ->get();
+        */
 
         $stats = [
             'total_menu' => Menu::count(),
             'menu_recommended' => Menu::where('is_recommended', true)->count(),
+            /*
             'pesanan_aktif' => Order::whereIn('status_pesanan', ['pending', 'diproses', 'dikirim'])->count(),
             'total_pendapatan' => Order::where('status_pembayaran', 'paid')->sum('total_harga'),
+            */
         ];
 
-        return view('admin.dashboard', compact('menus', 'orders', 'stats', 'search'));
+        return view('admin.dashboard', compact('menus', 'stats', 'search'));
     }
 
     public function create()
@@ -115,6 +119,7 @@ class AdminMenuController extends Controller
             ->with('success', "Menu '{$namaMenu}' berhasil dihapus dari katalog.");
     }
 
+    /* matiin dlu bos sampe order ada
     public function updateOrderStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
@@ -129,4 +134,5 @@ class AdminMenuController extends Controller
 
         return back()->with('success', "Status pesanan #BC-{$order->id_order} berhasil diperbarui!");
     }
+    */
 }

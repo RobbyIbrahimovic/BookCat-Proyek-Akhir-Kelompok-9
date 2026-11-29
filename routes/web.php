@@ -4,7 +4,7 @@ use App\Http\Controllers\AdminMenuController;
 use App\Http\Controllers\BookcatController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ReportController;
+// use App\Http\Controllers\ReportController; // Temporarily disabled until order features are ready.
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -22,8 +22,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/menus/{menu}', [AdminMenuController::class, 'update'])->name('menus.update');
     Route::delete('/menus/{menu}', [AdminMenuController::class, 'destroy'])->name('menus.destroy');
 
-    Route::patch('/orders/{order}/status', [AdminMenuController::class, 'updateOrderStatus'])
-        ->name('orders.updateStatus');
-
-    Route::get('/report', [ReportController::class, 'index'])->name('report');
+    // Matiiin sementara sampe order jadi
+    // Route::patch('/orders/{order}/status', [AdminMenuController::class, 'updateOrderStatus'])
+    //     ->name('orders.updateStatus');
+    // Route::get('/report', [ReportController::class, 'index'])->name('report');
 });

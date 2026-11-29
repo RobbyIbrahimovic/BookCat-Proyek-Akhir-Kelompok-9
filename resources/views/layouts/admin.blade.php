@@ -29,7 +29,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-[#477A25] text-[#E3EE9D] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                <div class="w-10 h-10 flex items-center justify-center group-hover:scale-105 transition">
                     <span class="text-2xl leading-none" aria-hidden="true">🍰</span>
                 </div>
                 <div>
@@ -44,10 +44,12 @@
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.menus.*') ? 'bg-[#477A25] text-[#E3EE9D]' : 'text-[#2C5918] hover:bg-[#B5D352]/60' }}">
                     Dashboard & Menu
                 </a>
+                {{-- matiin sementara sampe order jadi
                 <a href="{{ route('admin.report') }}"
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('admin.report') ? 'bg-[#477A25] text-[#E3EE9D]' : 'text-[#2C5918] hover:bg-[#B5D352]/60' }}">
                     Laporan Penjualan
                 </a>
+                --}}
                 <a href="{{ url('/') }}"
                    class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border border-[#477A25] text-[#2C5918] hover:bg-[#477A25] hover:text-white transition">
                     Lihat Web Publik ↗
@@ -76,7 +78,7 @@
         <div class="rounded-3xl bg-[#2C5918] text-[#E3EE9D] px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 <h4 class="font-brand text-xl text-[#B5D352]">BookCat Bakery & Catering</h4>
-                <p class="text-xs text-[#E3EE9D]/80 mt-0.5">Panel Pengelola Katalog & Transaksi • Jl. Matcha Hijau No. 24, Jember</p>
+                <p class="text-xs text-[#E3EE9D]/80 mt-0.5">Panel Pengelola Katalog & Transaksi | Jalan Antah Berantah Entah Dimana No. 42</p>
             </div>
             <p class="text-xs text-[#E3EE9D]/75">© {{ date('Y') }} Kelompok 9 PWEB — Universitas Jember</p>
         </div>
