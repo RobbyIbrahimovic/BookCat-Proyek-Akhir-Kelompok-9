@@ -9,15 +9,36 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    /** Sisa kuota tiap time slot pada tanggal tertentu (dipakai modal via fetch). */
+    /** Halaman pemesanan: daftar menu (sama seperti katalog) + tombol Pesan yang membuka modal. */
+    public function index(Request $request): View
+    {
+        $query = Menu::query();
+
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim();
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_menu', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->boolean('recommended')) {
+            $query->where('is_recommended', true);
+        }
+
+        return view('pemesanan', ['menus' => $query->orderBy('id_menu')->get()]);
+    }
+
+    /** Sisa kuota tiap jam pengambilan pada tanggal tertentu (dipakai modal via fetch). */
     public function slots(Request $request): JsonResponse
     {
         $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
 
-        $booked = Order::whereDate('order_date', $request->date)
+        $booked = Order::whereDate('pickup_date', $request->date)
             ->whereIn('status', ['pending', 'paid'])
             ->selectRaw('time_slot, COUNT(*) as total')
             ->groupBy('time_slot')
@@ -41,17 +62,17 @@ class OrderController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:20'],
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\- ]{8,20}$/'],
             'address' => ['required', 'string', 'min:10', 'max:500'],
-            'order_date' => [
+            'pickup_date' => [
                 'required', 'date_format:Y-m-d',
                 'after_or_equal:today',
-                'before_or_equal:' . now()->addDays(config('booking.max_days_ahead'))->toDateString(),
+                'before_or_equal:'.now()->addDays(config('booking.max_days_ahead'))->toDateString(),
             ],
             'time_slot' => ['required', Rule::in(config('booking.slots'))],
         ]);
 
         $order = DB::transaction(function () use ($data, $request) {
             // Cek kuota di dalam transaksi supaya tidak overbooking
-            $used = Order::whereDate('order_date', $data['order_date'])
+            $used = Order::whereDate('pickup_date', $data['pickup_date'])
                 ->where('time_slot', $data['time_slot'])
                 ->whereIn('status', ['pending', 'paid'])
                 ->lockForUpdate()
@@ -70,7 +91,7 @@ class OrderController extends Controller
                 'order_code' => Order::generateCode(),
                 'phone' => $data['phone'],
                 'address' => $data['address'],
-                'order_date' => $data['order_date'],
+                'pickup_date' => $data['pickup_date'],
                 'time_slot' => $data['time_slot'],
                 'total_price' => $subtotal,
                 'status' => 'pending',

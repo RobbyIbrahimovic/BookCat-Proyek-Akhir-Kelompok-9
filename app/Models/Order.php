@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'order_code', 'phone', 'address', 'order_date', 'time_slot',
+        'user_id', 'order_code', 'phone', 'address', 'pickup_date', 'time_slot',
         'total_price', 'status', 'payment_method', 'payment_reference', 'paid_at',
     ];
 
     protected $casts = [
-        'order_date' => 'date',
+        'pickup_date' => 'date',
         'paid_at' => 'datetime',
         'total_price' => 'decimal:2',
     ];
@@ -32,7 +32,7 @@ class Order extends Model
     public static function generateCode(): string
     {
         do {
-            $code = 'BC-' . now()->format('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+            $code = 'BC-'.now()->format('ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
         } while (static::where('order_code', $code)->exists());
 
         return $code;

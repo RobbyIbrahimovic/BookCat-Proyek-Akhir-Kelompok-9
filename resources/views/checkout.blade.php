@@ -44,7 +44,7 @@
     <dl>
       <dt>Kode</dt><dd>{{ $order->order_code }}</dd>
       <dt>Status</dt><dd><span class="badge {{ $order->status }}">{{ $order->status === 'paid' ? 'Lunas' : ($order->status === 'pending' ? 'Menunggu pembayaran' : 'Dibatalkan') }}</span></dd>
-      <dt>Jadwal</dt><dd>{{ $order->order_date->translatedFormat('l, d F Y') }}, {{ $order->time_slot }}</dd>
+      <dt>Pengambilan</dt><dd>{{ $order->pickup_date->translatedFormat('l, d F Y') }}, {{ $order->time_slot }}</dd>
       <dt>Telepon</dt><dd>{{ $order->phone }}</dd>
       <dt>Alamat</dt><dd>{{ $order->address }}</dd>
     </dl>

@@ -12,6 +12,11 @@ class OrderCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function menu(array $override = []): Menu
+    {
+        return Menu::create(array_merge(['nama_menu' => 'Kopi', 'harga' => 20000], $override));
+    }
+
     private function payload(Menu $menu, array $override = []): array
     {
         return array_merge([
@@ -19,7 +24,7 @@ class OrderCheckoutTest extends TestCase
             'quantity' => 3,
             'phone' => '081234567890',
             'address' => 'Jl. Kalimantan No. 37, Jember',
-            'order_date' => now()->addDay()->toDateString(),
+            'pickup_date' => now()->addDay()->toDateString(),
             'time_slot' => config('booking.slots')[0],
         ], $override);
     }
@@ -27,9 +32,9 @@ class OrderCheckoutTest extends TestCase
     public function test_place_order_calculates_total_on_server(): void
     {
         $user = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
+        $menu = $this->menu();
 
-        $response = $this->actingAs($user)->post('/orders', $this->payload($menu, ['price' => 1]));
+        $response = $this->actingAs($user)->post(route('orders.store'), $this->payload($menu, ['price' => 1]));
 
         $order = Order::firstOrFail();
         $response->assertRedirect(route('checkout.show', $order));
@@ -41,31 +46,31 @@ class OrderCheckoutTest extends TestCase
     public function test_full_slot_is_rejected(): void
     {
         $user = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
+        $menu = $this->menu();
         config(['booking.slot_capacity' => 1]);
 
-        $this->actingAs($user)->post('/orders', $this->payload($menu));
-        $response = $this->actingAs($user)->post('/orders', $this->payload($menu));
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
+        $response = $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
 
         $response->assertSessionHasErrors('time_slot');
         $this->assertSame(1, Order::count());
     }
 
-    public function test_past_date_is_rejected(): void
+    public function test_past_pickup_date_is_rejected(): void
     {
         $user = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
+        $menu = $this->menu();
 
         $this->actingAs($user)
-            ->post('/orders', $this->payload($menu, ['order_date' => now()->subDay()->toDateString()]))
-            ->assertSessionHasErrors('order_date');
+            ->post(route('orders.store'), $this->payload($menu, ['pickup_date' => now()->subDay()->toDateString()]))
+            ->assertSessionHasErrors('pickup_date');
     }
 
     public function test_payment_simulation_marks_order_paid(): void
     {
         $user = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
-        $this->actingAs($user)->post('/orders', $this->payload($menu));
+        $menu = $this->menu();
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
         $order = Order::firstOrFail();
 
         $this->actingAs($user)->post(route('checkout.pay', $order), [
@@ -79,8 +84,8 @@ class OrderCheckoutTest extends TestCase
     public function test_pin_000000_simulates_failed_payment(): void
     {
         $user = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
-        $this->actingAs($user)->post('/orders', $this->payload($menu));
+        $menu = $this->menu();
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
         $order = Order::firstOrFail();
 
         $this->actingAs($user)->post(route('checkout.pay', $order), [
@@ -93,10 +98,33 @@ class OrderCheckoutTest extends TestCase
     public function test_other_user_cannot_open_checkout(): void
     {
         $owner = User::factory()->create();
-        $menu = Menu::create(['nama_menu' => 'Kopi', 'harga' => 20000]);
-        $this->actingAs($owner)->post('/orders', $this->payload($menu));
+        $menu = $this->menu();
+        $this->actingAs($owner)->post(route('orders.store'), $this->payload($menu));
         $order = Order::firstOrFail();
 
         $this->actingAs(User::factory()->create())->get(route('checkout.show', $order))->assertForbidden();
+    }
+
+    public function test_checkout_page_shows_menu_name(): void
+    {
+        $user = User::factory()->create();
+        $menu = $this->menu(['nama_menu' => 'Kue Pandan']);
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
+
+        $this->actingAs($user)->get(route('checkout.show', Order::firstOrFail()))
+            ->assertOk()->assertSee('Kue Pandan')->assertSee('Pengambilan');
+    }
+
+    public function test_pemesanan_page_lists_menus_and_filters_recommended(): void
+    {
+        $this->menu(['nama_menu' => 'Menu Biasa']);
+        $this->menu(['nama_menu' => 'Menu Pilihan', 'is_recommended' => true]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/pemesanan')
+            ->assertOk()->assertSee('Menu Biasa')->assertSee('Menu Pilihan')->assertSee('Pesan Menu Ini');
+
+        $this->actingAs($user)->get('/pemesanan?recommended=1')
+            ->assertOk()->assertSee('Menu Pilihan')->assertDontSee('Menu Biasa');
     }
 }
