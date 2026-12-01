@@ -127,4 +127,15 @@ class OrderCheckoutTest extends TestCase
         $this->actingAs($user)->get('/pemesanan?recommended=1')
             ->assertOk()->assertSee('Menu Pilihan')->assertDontSee('Menu Biasa');
     }
+
+    public function test_catalog_page_connects_menu_buttons_to_order_modal(): void
+    {
+        $menu = $this->menu(['nama_menu' => 'Kue Pandan']);
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee('data-menu-id="'.$menu->id_menu.'"', false)
+            ->assertSee('id="orderModal"', false)
+            ->assertSee('action="'.route('orders.store').'"', false);
+    }
 }

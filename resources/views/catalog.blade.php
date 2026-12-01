@@ -319,5 +319,7 @@
       </div>
     </section>
   </main>
+
+  @include('partials.order-modal')
 </body>
 </html>

@@ -35,10 +35,18 @@ Akun dan pesanan demo dibuat saat seeder dijalankan di lingkungan lokal. Empat p
 
 ## Mencoba pemesanan dan panel admin
 
+<<<<<<< HEAD
 1. Buka [halaman pemesanan](http://127.0.0.1:8000/pemesanan) untuk mencoba membuat pesanan sebagai pelanggan. Di lingkungan lokal, aplikasi akan masuk otomatis sebagai pelanggan demo bila belum ada sesi login.
 2. Buka [halaman masuk](http://127.0.0.1:8000/login) untuk masuk menggunakan formulir email dan kata sandi biasa.
 3. Masuk dengan akun admin, atau gunakan pintasan lokal [http://127.0.0.1:8000/dev/admin-login](http://127.0.0.1:8000/dev/admin-login).
 4. Buka [panel admin](http://127.0.0.1:8000/admin/dashboard) untuk melihat dan mengubah status pesanan. Laporan tersedia di [halaman laporan](http://127.0.0.1:8000/admin/report).
+=======
+1. Buka [katalog menu](http://127.0.0.1:8000/catalog), lalu tekan **Pesan Menu Ini** pada menu pilihan.
+2. Isi jumlah, kontak, tanggal, dan slot pengambilan di modal. Tekan **Lanjut ke pembayaran** untuk membuat pesanan dan masuk ke halaman checkout.
+3. Checkout menggunakan simulasi DANA/GoPay. Isi nomor e-wallet dan PIN enam digit apa pun selain `000000` untuk simulasi berhasil; PIN `000000` mensimulasikan pembayaran gagal.
+4. Alternatifnya, buka [halaman pemesanan](http://127.0.0.1:8000/pemesanan). Di lingkungan lokal, aplikasi akan masuk otomatis sebagai pelanggan demo bila belum ada sesi login.
+5. Untuk mengelola pesanan, masuk lewat [formulir login](http://127.0.0.1:8000/login) dengan akun admin, atau gunakan pintasan lokal [http://127.0.0.1:8000/dev/admin-login](http://127.0.0.1:8000/dev/admin-login). Buka [panel admin](http://127.0.0.1:8000/admin/dashboard) untuk memperbarui status; laporan ada di [halaman laporan](http://127.0.0.1:8000/admin/report).
+>>>>>>> dc21a83 (Testing (bisa harusnya))
 
 Halaman lain yang bisa dicoba:
 

@@ -3,41 +3,39 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
-// use App\Models\Order; // Temporarily disabled until the Order model is ready.
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class AdminMenuController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $search = $request->query('search');
 
         $menus = Menu::when($search, function ($query, $search) {
-                $query->where('nama_menu', 'like', "%{$search}%")
-                      ->orWhere('deskripsi', 'like', "%{$search}%");
-            })
+            $query->where('nama_menu', 'like', "%{$search}%")
+                ->orWhere('deskripsi', 'like', "%{$search}%");
+        })
             ->orderByDesc('is_recommended')
             ->latest('id_menu')
             ->paginate(8)
             ->withQueryString();
 
-        /*
-        $orders = Order::with(['user', 'orderDetails.menu'])
-            ->latest('id_order')
-            ->get();
-        */
+        $orders = Order::with(['user', 'details.menu'])
+            ->latest()
+            ->paginate(10, ['*'], 'orders_page')
+            ->withQueryString();
 
         $stats = [
             'total_menu' => Menu::count(),
             'menu_recommended' => Menu::where('is_recommended', true)->count(),
-            /*
-            'pesanan_aktif' => Order::whereIn('status_pesanan', ['pending', 'diproses', 'dikirim'])->count(),
-            'total_pendapatan' => Order::where('status_pembayaran', 'paid')->sum('total_harga'),
-            */
+            'pesanan_aktif' => Order::whereNotIn('fulfillment_status', ['selesai', 'dibatalkan'])->count(),
+            'total_pendapatan' => Order::where('status', 'paid')->sum('total_price'),
         ];
 
-        return view('admin.dashboard', compact('menus', 'stats', 'search'));
+        return view('admin.dashboard', compact('menus', 'orders', 'stats', 'search'));
     }
 
     public function create()
@@ -118,21 +116,4 @@ class AdminMenuController extends Controller
             ->route('admin.dashboard')
             ->with('success', "Menu '{$namaMenu}' berhasil dihapus dari katalog.");
     }
-
-    /* matiin dlu bos sampe order ada
-    public function updateOrderStatus(Request $request, Order $order)
-    {
-        $validated = $request->validate([
-            'status_pesanan' => 'required|in:pending,diproses,dikirim,selesai,dibatalkan',
-            'status_pembayaran' => 'nullable|in:unpaid,paid,failed',
-        ]);
-
-        $order->update([
-            'status_pesanan' => $validated['status_pesanan'],
-            'status_pembayaran' => $validated['status_pembayaran'] ?? $order->status_pembayaran,
-        ]);
-
-        return back()->with('success', "Status pesanan #BC-{$order->id_order} berhasil diperbarui!");
-    }
-    */
 }

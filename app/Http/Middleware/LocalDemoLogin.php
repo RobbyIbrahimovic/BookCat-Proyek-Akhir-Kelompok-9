@@ -18,9 +18,10 @@ class LocalDemoLogin
     public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check()) {
-            $user = User::first() ?? User::factory()->create([
+            $user = User::where('role', 'customer')->first() ?? User::factory()->create([
                 'name' => 'Customer Demo',
                 'email' => 'customer@bookcat.test', // password: password
+                'role' => 'customer',
             ]);
             Auth::login($user);
         }

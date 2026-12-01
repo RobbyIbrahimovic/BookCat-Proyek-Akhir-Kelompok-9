@@ -15,11 +15,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Customer Demo',
-            'email' => 'customer@bookcat.test', // password: password
-        ]);
+        if (app()->isLocal()) {
+            User::updateOrCreate(
+                ['email' => 'customer@bookcat.test'],
+                ['name' => 'Customer Demo', 'password' => 'password', 'role' => 'customer']
+            );
+
+            User::updateOrCreate(
+                ['email' => 'admin@bookcat.test'],
+                ['name' => 'Admin Demo', 'password' => 'password', 'role' => 'admin']
+            );
+        }
 
         $this->call(MenuSeeder::class);
+
+        if (app()->isLocal()) {
+            $this->call(DemoOrderSeeder::class);
+        }
     }
 }

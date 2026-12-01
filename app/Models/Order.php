@@ -8,9 +8,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    public const FULFILLMENT_STATUSES = ['pending', 'diproses', 'dikirim', 'selesai', 'dibatalkan'];
+
+    public const FULFILLMENT_STATUS_LABELS = [
+        'pending' => 'Menunggu Diproses',
+        'diproses' => 'Diproses',
+        'dikirim' => 'Dikirim',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
     protected $fillable = [
         'user_id', 'order_code', 'phone', 'address', 'pickup_date', 'time_slot',
-        'total_price', 'status', 'payment_method', 'payment_reference', 'paid_at',
+        'total_price', 'status', 'fulfillment_status', 'payment_method', 'payment_reference', 'paid_at',
     ];
 
     protected $casts = [

@@ -24,7 +24,11 @@ class BookcatController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/dashboard');
+            $destination = Auth::user()->role === 'admin'
+                ? route('admin.dashboard')
+                : route('home');
+
+            return redirect()->intended($destination);
         }
 
         return back()->withErrors(['email' => 'Email atau password tidak sesuai.'])->onlyInput('email');

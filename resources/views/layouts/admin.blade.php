@@ -44,12 +44,10 @@
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.menus.*') ? 'bg-[#477A25] text-[#E3EE9D]' : 'text-[#2C5918] hover:bg-[#B5D352]/60' }}">
                     Dashboard & Menu
                 </a>
-                {{-- matiin sementara sampe order jadi
                 <a href="{{ route('admin.report') }}"
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('admin.report') ? 'bg-[#477A25] text-[#E3EE9D]' : 'text-[#2C5918] hover:bg-[#B5D352]/60' }}">
                     Laporan Penjualan
                 </a>
-                --}}
                 <a href="{{ url('/') }}"
                    class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border border-[#477A25] text-[#2C5918] hover:bg-[#477A25] hover:text-white transition">
                     Lihat Web Publik ↗
