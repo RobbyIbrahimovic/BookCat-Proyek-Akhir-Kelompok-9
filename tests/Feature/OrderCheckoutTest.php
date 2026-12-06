@@ -66,6 +66,47 @@ class OrderCheckoutTest extends TestCase
             ->assertSessionHasErrors('pickup_date');
     }
 
+    public function test_started_slots_are_unavailable_but_future_slots_remain_open(): void
+    {
+        $this->travelTo(now()->setTime(10, 30));
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->getJson(
+            route('orders.slots').'?date='.today()->toDateString()
+        );
+
+        $response->assertOk();
+        $this->assertSame(true, $response->json('0.started'));
+        $this->assertSame(0, $response->json('0.remaining'));
+        $this->assertSame(false, $response->json('1.started'));
+        $this->assertSame(5, $response->json('1.remaining'));
+    }
+
+    public function test_order_cannot_use_a_slot_that_has_started_today(): void
+    {
+        $this->travelTo(now()->setTime(21, 0));
+        $user = User::factory()->create();
+        $menu = $this->menu();
+
+        $slotsResponse = $this->actingAs($user)
+            ->getJson(route('orders.slots').'?date='.today()->toDateString());
+
+        $slotsResponse->assertOk();
+        $this->assertSame(true, $slotsResponse->json('4.started'));
+        $this->assertSame(0, $slotsResponse->json('4.remaining'));
+
+        foreach ([0, 4] as $slotIndex) {
+            $this->actingAs($user)
+                ->post(route('orders.store'), $this->payload($menu, [
+                    'pickup_date' => today()->toDateString(),
+                    'time_slot' => config('booking.slots')[$slotIndex],
+                ]))
+                ->assertSessionHasErrors('time_slot');
+        }
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_payment_simulation_marks_order_paid(): void
     {
         $user = User::factory()->create();
@@ -112,7 +153,52 @@ class OrderCheckoutTest extends TestCase
         $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
 
         $this->actingAs($user)->get(route('checkout.show', Order::firstOrFail()))
-            ->assertOk()->assertSee('Kue Pandan')->assertSee('Pengambilan');
+            ->assertOk()
+            ->assertSee('Kue Pandan')
+            ->assertSee('Pengambilan')
+            ->assertSee('Batalkan Pesanan');
+    }
+
+    public function test_customer_can_cancel_a_pending_order(): void
+    {
+        $user = User::factory()->create();
+        $menu = $this->menu();
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
+        $order = Order::firstOrFail();
+
+        $response = $this->actingAs($user)->post(route('checkout.cancel', $order));
+
+        $response->assertRedirect(route('checkout.show', $order));
+        $response->assertSessionHas('success', 'Pesanan berhasil dibatalkan.');
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame('dibatalkan', $order->fresh()->fulfillment_status);
+    }
+
+    public function test_paid_order_cannot_be_cancelled(): void
+    {
+        $user = User::factory()->create();
+        $menu = $this->menu();
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($menu));
+        $order = Order::firstOrFail();
+        $order->update(['status' => 'paid']);
+
+        $response = $this->actingAs($user)->post(route('checkout.cancel', $order));
+
+        $response->assertRedirect(route('checkout.show', $order));
+        $response->assertSessionHas('error');
+        $this->assertSame('paid', $order->fresh()->status);
+    }
+
+    public function test_other_user_cannot_cancel_order(): void
+    {
+        $owner = User::factory()->create();
+        $menu = $this->menu();
+        $this->actingAs($owner)->post(route('orders.store'), $this->payload($menu));
+        $order = Order::firstOrFail();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('checkout.cancel', $order))
+            ->assertForbidden();
     }
 
     public function test_pemesanan_page_lists_menus_and_filters_recommended(): void

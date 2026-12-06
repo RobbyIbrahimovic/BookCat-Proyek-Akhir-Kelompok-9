@@ -16,6 +16,29 @@
         .font-brand {
             font-family: 'Fredoka', sans-serif;
         }
+        nav[role="navigation"] p {
+            color: #2C5918;
+        }
+        nav[role="navigation"] a {
+            color: #2C5918 !important;
+            background-color: #E3EE9D !important;
+            border-color: #477A25 !important;
+        }
+        nav[role="navigation"] a:hover {
+            color: #1F3D11 !important;
+            background-color: #B5D352 !important;
+        }
+        nav[role="navigation"] [aria-current="page"] > span {
+            color: #E3EE9D !important;
+            background-color: #2C5918 !important;
+            border-color: #2C5918 !important;
+        }
+        nav[role="navigation"] [aria-disabled="true"] span,
+        nav[role="navigation"] span.cursor-not-allowed {
+            color: #71885B !important;
+            background-color: #D7E4AA !important;
+            border-color: #A9C27C !important;
+        }
         @media print {
             .no-print { display: none !important; }
             body { background-color: #FFFFFF !important; }

@@ -52,6 +52,24 @@ class CheckoutController extends Controller
         return redirect()->route('checkout.show', $order)->with('success', 'Pembayaran berhasil.');
     }
 
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorizeOrder($request, $order);
+
+        if ($order->status !== 'pending') {
+            return redirect()->route('checkout.show', $order)
+                ->with('error', 'Pesanan hanya bisa dibatalkan sebelum pembayaran.');
+        }
+
+        $order->update([
+            'status' => 'cancelled',
+            'fulfillment_status' => 'dibatalkan',
+        ]);
+
+        return redirect()->route('checkout.show', $order)
+            ->with('success', 'Pesanan berhasil dibatalkan.');
+    }
+
     private function authorizeOrder(Request $request, Order $order): void
     {
         abort_unless($order->user_id === $request->user()->id, 403);

@@ -104,6 +104,26 @@
       text-underline-offset: 5px;
     }
 
+    .account-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-name {
+      max-width: 180px;
+      overflow: hidden;
+      color: var(--dark-green);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-form {
+      margin: 0;
+    }
+
     .button {
       display: inline-flex;
       min-height: 46px;
@@ -238,7 +258,7 @@
       margin: -24px 24px 0;
       padding: 34px clamp(20px, 4vw, 42px) 36px;
       border: 2px solid rgba(51, 106, 41, 0.35);
-      border-radius: 0 0 26px 26px;
+      border-radius: 26px;
       background: var(--card-container);
     }
 
@@ -366,6 +386,21 @@
       margin: 7px 0 0;
     }
 
+    .contact-section .contact-phone {
+      margin-top: 12px;
+      font-weight: 700;
+    }
+
+    .contact-phone a {
+      color: var(--card-container);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .contact-phone a:hover {
+      color: var(--bg-canvas);
+    }
+
     .site-footer {
       padding: 0 20px 26px;
       color: var(--dark-green);
@@ -428,6 +463,16 @@
       }
 
       .nav-links a {
+        font-size: 0.8rem;
+      }
+
+      .account-actions {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .account-name {
+        max-width: 145px;
         font-size: 0.8rem;
       }
 
@@ -494,13 +539,22 @@
       </a>
 
       <ul class="nav-links">
-        <li><a href="#home">Beranda</a></li>
         <li><a href="#about">Tentang</a></li>
         <li><a href="#recommended">Rekomendasi</a></li>
         <li><a href="#contact">Kontak</a></li>
       </ul>
 
-      <a class="button login-link" href="{{ route('login') }}">Login</a>
+      @guest
+        <a class="button login-link" href="{{ route('login') }}">Login</a>
+      @else
+        <div class="account-actions">
+          <span class="account-name" title="{{ auth()->user()->name }}">Hai, {{ auth()->user()->name }}</span>
+          <form class="logout-form" action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button class="button button-light login-link" type="submit">Keluar</button>
+          </form>
+        </div>
+      @endguest
     </nav>
   </header>
 
@@ -569,13 +623,17 @@
           Jelajahi katalog BookCat untuk melihat semua menu yang tersedia dan mulai pesan
           pilihanmu.
         </p>
+        <p class="contact-phone">
+          WhatsApp Admin BookCat:
+          <a href="https://wa.me/6285895893230" target="_blank" rel="noopener noreferrer">+62 858-9589-3230</a>
+        </p>
       </div>
       <a class="button button-light" href="{{ route('catalog.index') }}">Buka Katalog</a>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>&copy; {{ date('Y') }} BookCat. Dibuat untuk momen yang lebih manis.</p>
+    <p>&copy; {{ date('Y') }} BookCat</p>
   </footer>
 </body>
 </html>

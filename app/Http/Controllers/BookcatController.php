@@ -33,4 +33,13 @@ class BookcatController extends Controller
 
         return back()->withErrors(['email' => 'Email atau password tidak sesuai.'])->onlyInput('email');
     }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
 }

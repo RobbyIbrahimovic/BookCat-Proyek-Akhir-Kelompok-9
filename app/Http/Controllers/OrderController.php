@@ -45,11 +45,17 @@ class OrderController extends Controller
             ->pluck('total', 'time_slot');
 
         $capacity = config('booking.slot_capacity');
+        $date = $request->string('date')->toString();
 
-        $slots = collect(config('booking.slots'))->map(fn ($slot) => [
-            'slot' => $slot,
-            'remaining' => max($capacity - ($booked[$slot] ?? 0), 0),
-        ]);
+        $slots = collect(config('booking.slots'))->map(function ($slot) use ($booked, $capacity, $date) {
+            $started = $this->slotHasStarted($slot, $date);
+
+            return [
+                'slot' => $slot,
+                'remaining' => $started ? 0 : max($capacity - ($booked[$slot] ?? 0), 0),
+                'started' => $started,
+            ];
+        });
 
         return response()->json($slots->values());
     }
@@ -67,7 +73,23 @@ class OrderController extends Controller
                 'after_or_equal:today',
                 'before_or_equal:'.now()->addDays(config('booking.max_days_ahead'))->toDateString(),
             ],
-            'time_slot' => ['required', Rule::in(config('booking.slots'))],
+            'time_slot' => [
+                'required',
+                Rule::in(config('booking.slots')),
+                function ($attribute, $value, $fail) use ($request) {
+                    $date = $request->input('pickup_date');
+
+                    if (
+                        is_string($date)
+                        && $date === today()->toDateString()
+                        && is_string($value)
+                        && in_array($value, config('booking.slots'), true)
+                        && $this->slotHasStarted($value, $date)
+                    ) {
+                        $fail('Slot pengambilan sudah dimulai. Pilih slot lain atau tanggal berikutnya.');
+                    }
+                },
+            ],
         ]);
 
         $order = DB::transaction(function () use ($data, $request) {
@@ -114,5 +136,16 @@ class OrderController extends Controller
         }
 
         return redirect()->route('checkout.show', $order);
+    }
+
+    private function slotHasStarted(string $slot, string $date): bool
+    {
+        if ($date !== today()->toDateString()) {
+            return false;
+        }
+
+        [$start] = explode(' - ', $slot, 2);
+
+        return $start <= now()->format('H:i');
     }
 }

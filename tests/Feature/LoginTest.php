@@ -65,4 +65,14 @@ class LoginTest extends TestCase
         $response->assertRedirect('/login');
         $response->assertSessionHasErrors('email');
     }
+
+    public function test_authenticated_user_can_logout(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('logout'));
+
+        $this->assertGuest();
+        $response->assertRedirect(route('home'));
+    }
 }

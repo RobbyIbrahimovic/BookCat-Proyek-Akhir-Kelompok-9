@@ -37,6 +37,10 @@ if (app()->isLocal()) {
 Route::post('/login', [BookcatController::class, 'loginProcess'])
     ->name('login.process');
 
+Route::post('/logout', [BookcatController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminMenuController::class, 'index'])->name('dashboard');
 
@@ -59,4 +63,5 @@ Route::middleware(app()->isLocal() ? [LocalDemoLogin::class] : ['auth'])->group(
 
     Route::get('/checkout/{order}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{order}/pay', [CheckoutController::class, 'pay'])->name('checkout.pay');
+    Route::post('/checkout/{order}/cancel', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
 });
