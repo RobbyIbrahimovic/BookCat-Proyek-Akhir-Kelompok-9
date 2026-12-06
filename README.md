@@ -1,81 +1,219 @@
 # BookCat
 
-BookCat adalah aplikasi katalog dan pemesanan menu. Pengelola dapat mengatur menu, memproses status pesanan, dan melihat laporan.
+BookCat adalah aplikasi katalog dan pemesanan menu catering berbasis Laravel. Pelanggan dapat mencari menu, memilih jadwal pengambilan, membuat pesanan, dan mencoba simulasi pembayaran. Admin dapat mengelola menu, memantau pesanan, mengubah status pemenuhan, serta melihat laporan pendapatan.
 
-## Menjalankan aplikasi secara lokal
+## Fitur
 
-1. Jalankan MySQL dari Laragon.
-2. Jika file `.env` belum ada, buat dari `.env.example`:
+- Katalog menu dengan pencarian dan filter menu rekomendasi.
+- Pemesanan berdasarkan tanggal dan slot pengambilan.
+- Pengecekan kapasitas slot pengambilan.
+- Simulasi pembayaran DANA dan GoPay.
+- Pembatalan pesanan sebelum pembayaran.
+- Login pelanggan dan admin.
+- Dashboard admin untuk mengelola menu dan pesanan.
+- Laporan pesanan, pendapatan, dan status pemenuhan.
+- Data demo untuk akun, menu, dan pesanan.
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+## Teknologi
 
-3. Di `.env`, pastikan `APP_ENV=local` dan atur koneksi MySQL sesuai Laragon. Buat database `bookcat` terlebih dahulu jika belum ada.
-4. Dari folder proyek, jalankan perintah berikut:
+- PHP 8.3+
+- Laravel 13
+- SQLite untuk pengembangan bawaan
+- Tailwind CSS 4
+- Vite
+- PHPUnit 12
 
-   ```bash
-   composer install
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan serve
-   ```
+## Persyaratan
 
-   `composer install` biasanya hanya diperlukan saat penyiapan awal. Jalankan `php artisan key:generate` saat pertama kali menyiapkan proyek jika `APP_KEY` masih kosong. Setelah itu, jalankan `php artisan serve` untuk membuka aplikasi.
-5. Biarkan terminal yang menjalankan server tetap terbuka, lalu buka [http://127.0.0.1:8000](http://127.0.0.1:8000).
+- PHP 8.3 atau lebih baru
+- Composer
+- Node.js dan npm
+- Laragon atau lingkungan PHP/SQLite yang mendukung Laravel
 
-## Akun demo
+## Menjalankan Secara Lokal
 
-| Peran | Email | Kata sandi |
+### Windows dan Laragon
+
+1. Pastikan Laragon telah terpasang.
+2. Buka terminal pada folder proyek.
+3. Salin konfigurasi lingkungan:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+4. Instal dependency PHP dan JavaScript:
+
+```powershell
+composer install
+npm install
+```
+
+5. Buat application key:
+
+```powershell
+php artisan key:generate
+```
+
+6. Jalankan migrasi dan seeder:
+
+```powershell
+php artisan migrate --seed
+```
+
+7. Jalankan Vite dan Laravel:
+
+```powershell
+php artisan serve
+```
+
+Buka terminal baru untuk menjalankan aset frontend:
+
+```powershell
+npm run dev
+```
+
+Aplikasi tersedia di `http://127.0.0.1:8000`.
+
+Catatan: `.env.example` menggunakan SQLite. Pastikan file `database/database.sqlite` tersedia:
+
+```powershell
+New-Item -ItemType File -Path database/database.sqlite -Force
+```
+
+Untuk konfigurasi MySQL Laragon, ubah pengaturan database di `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=bookcat
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Buat database `bookcat` di Laragon terlebih dahulu.
+
+## Akun Demo
+
+Akun demo dibuat saat seeding dijalankan dengan `APP_ENV=local`.
+
+| Peran | Email | Password |
 | --- | --- | --- |
 | Pelanggan | `customer@bookcat.test` | `password` |
 | Admin | `admin@bookcat.test` | `password` |
 
-Akun dan pesanan demo dibuat saat seeder dijalankan di lingkungan lokal. Empat pesanan contoh tersedia untuk dicoba di panel admin.
+Seeding juga membuat data menu dan empat pesanan contoh dengan berbagai status.
 
-## Mencoba pemesanan dan panel admin
+## Cara Mencoba
 
-<<<<<<< HEAD
-1. Buka [halaman pemesanan](http://127.0.0.1:8000/pemesanan) untuk mencoba membuat pesanan sebagai pelanggan. Di lingkungan lokal, aplikasi akan masuk otomatis sebagai pelanggan demo bila belum ada sesi login.
-2. Buka [halaman masuk](http://127.0.0.1:8000/login) untuk masuk menggunakan formulir email dan kata sandi biasa.
-3. Masuk dengan akun admin, atau gunakan pintasan lokal [http://127.0.0.1:8000/dev/admin-login](http://127.0.0.1:8000/dev/admin-login).
-4. Buka [panel admin](http://127.0.0.1:8000/admin/dashboard) untuk melihat dan mengubah status pesanan. Laporan tersedia di [halaman laporan](http://127.0.0.1:8000/admin/report).
-=======
-1. Buka [katalog menu](http://127.0.0.1:8000/catalog), lalu tekan **Pesan Menu Ini** pada menu pilihan.
-2. Isi jumlah, kontak, tanggal, dan slot pengambilan di modal. Tekan **Lanjut ke pembayaran** untuk membuat pesanan dan masuk ke halaman checkout.
-3. Checkout menggunakan simulasi DANA/GoPay. Isi nomor e-wallet dan PIN enam digit apa pun selain `000000` untuk simulasi berhasil; PIN `000000` mensimulasikan pembayaran gagal.
-4. Alternatifnya, buka [halaman pemesanan](http://127.0.0.1:8000/pemesanan). Di lingkungan lokal, aplikasi akan masuk otomatis sebagai pelanggan demo bila belum ada sesi login.
-5. Untuk mengelola pesanan, masuk lewat [formulir login](http://127.0.0.1:8000/login) dengan akun admin, atau gunakan pintasan lokal [http://127.0.0.1:8000/dev/admin-login](http://127.0.0.1:8000/dev/admin-login). Buka [panel admin](http://127.0.0.1:8000/admin/dashboard) untuk memperbarui status; laporan ada di [halaman laporan](http://127.0.0.1:8000/admin/report).
->>>>>>> dc21a83 (Testing (bisa harusnya))
+### Sebagai Pelanggan
 
-Halaman lain yang bisa dicoba:
+1. Buka `http://127.0.0.1:8000/catalog`.
+2. Cari atau pilih menu dari katalog.
+3. Isi jumlah, nomor telepon, alamat, tanggal, dan slot pengambilan.
+4. Lanjutkan ke halaman checkout.
+5. Pilih DANA atau GoPay dan isi nomor e-wallet serta PIN 6 digit.
 
-- [Halaman utama](http://127.0.0.1:8000/)
-- [Katalog menu](http://127.0.0.1:8000/catalog)
-- [Formulir masuk](http://127.0.0.1:8000/login)
+Untuk simulasi checkout:
 
-Pintasan `/dev/admin-login` hanya tersedia saat `APP_ENV=local`. Pintasan pelanggan `/dev/login` mengarah ke halaman menu pengembangan `/dev/menu`; gunakan `/login` untuk formulir masuk biasa.
+- PIN apa pun selain `000000` dianggap berhasil.
+- PIN `000000` mensimulasikan pembayaran gagal.
+- Pembayaran ini bukan integrasi DANA atau GoPay asli.
 
-## Menjalankan tes
+Di lingkungan lokal, pengguna demo dapat dibuat otomatis saat membuka halaman pemesanan.
 
-Tes otomatis menggunakan database MySQL terpisah bernama `bookcat_testing`, sesuai pengaturan di `phpunit.xml`. Buat database tersebut di MySQL sebelum menjalankan:
+### Sebagai Admin
 
-```bash
+Masuk melalui:
+
+- `http://127.0.0.1:8000/login`
+- Shortcut lokal `http://127.0.0.1:8000/dev/admin-login`
+
+Gunakan akun admin demo, lalu buka:
+
+- Dashboard: `http://127.0.0.1:8000/admin/dashboard`
+- Laporan: `http://127.0.0.1:8000/admin/report`
+
+Shortcut `/dev/admin-login` hanya tersedia saat `APP_ENV=local`.
+
+## Halaman Utama
+
+| Halaman | URL |
+| --- | --- |
+| Beranda | `/` |
+| Katalog | `/catalog` |
+| Login | `/login` |
+| Pemesanan | `/pemesanan` |
+| Dashboard admin | `/admin/dashboard` |
+| Laporan admin | `/admin/report` |
+
+## Perintah Berguna
+
+### Migrasi dan seeding
+
+```powershell
+php artisan migrate
+php artisan migrate:fresh --seed
+php artisan db:seed
+```
+
+### Jalankan aplikasi
+
+```powershell
+php artisan serve
+npm run dev
+```
+
+Untuk menjalankan build aset frontend:
+
+```powershell
+npm run build
+```
+
+### Bersihkan cache
+
+```powershell
+php artisan optimize:clear
+```
+
+## Menjalankan Tes
+
+Pengujian Laravel menggunakan database MySQL `bookcat_testing` yang dikonfigurasi di `phpunit.xml`.
+
+1. Buat database MySQL bernama `bookcat_testing`.
+2. Jalankan tes:
+
+```powershell
 php artisan test
 ```
 
-Jangan arahkan tes ke database aplikasi `bookcat`, karena tes dapat menghapus dan membuat ulang tabel.
+Jangan jalankan tes menggunakan database aplikasi utama karena tes dapat menghapus dan membuat ulang tabel.
 
-## Catatan untuk produksi
+## Struktur Folder Penting
 
-Akun demo tidak dibuat di luar lingkungan lokal. Di produksi, berikan peran `admin` hanya kepada akun tepercaya. Contoh melalui Tinker:
-
-```bash
-php artisan tinker
+```text
+app/Http/Controllers/  # Controller aplikasi
+app/Models/            # Model Menu, Order, OrderDetail, dan User
+database/migrations/   # Struktur tabel database
+database/seeders/      # Data demo dan menu
+resources/views/       # Template Blade
+routes/web.php         # Definisi route web
+tests/                 # Unit dan feature test
+public/storage/        # File publik hasil storage link
 ```
 
-```php
-$user = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
-$user->role = 'admin';
-$user->save();
+Jika gambar menu tidak dapat diakses, buat storage link:
+
+```powershell
+php artisan storage:link
 ```
+
+## Catatan Produksi
+
+- Ubah `APP_ENV=production` dan `APP_DEBUG=false`.
+- Gunakan `APP_KEY` yang aman dan rahasia.
+- Gunakan database produksi yang terpisah dari database pengembangan.
+- Berikan role `admin` hanya kepada akun tepercaya.
+- Pastikan HTTPS, konfigurasi session, dan izin folder `storage` serta `bootstrap/cache` sudah benar.
+- Simulasi pembayaran tidak boleh dianggap sebagai integrasi pembayaran nyata.
