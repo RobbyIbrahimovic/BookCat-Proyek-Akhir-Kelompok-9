@@ -14,7 +14,7 @@
                     {{ $menu ? 'Edit Menu Catering' : 'Tambah Menu Catering Baru' }}
                 </h1>
                 <p class="text-sm text-[#2C5918]/80 mt-1">
-                    Lengkapi informasi detail produk untuk ditampilkan pada katalog BookCat Bakery & Catering.
+                    Lengkapi informasi detail produk untuk ditampilkan pada katalog BookCat.
                 </p>
             </div>
 
@@ -40,7 +40,7 @@
                     <label for="nama_menu" class="block text-sm font-bold text-[#2C5918] mb-1.5">Nama Menu *</label>
                     <input type="text" id="nama_menu" name="nama_menu"
                            value="{{ old('nama_menu', $menu->nama_menu ?? '') }}"
-                           placeholder="Contoh: Matcha Mille Crepe"
+                           placeholder="Contoh: Kue La Peace"
                            required
                            class="w-full px-4 py-3 rounded-2xl bg-[#E3EE9D] border border-[#477A25]/50 text-[#1F3D11] font-medium focus:outline-none focus:ring-2 focus:ring-[#2C5918]">
                 </div>
@@ -50,7 +50,7 @@
                     <label for="harga" class="block text-sm font-bold text-[#2C5918] mb-1.5">Harga Satuan / Paket (Rp) *</label>
                     <input type="number" id="harga" name="harga" min="1000" step="500"
                            value="{{ old('harga', isset($menu) ? (int)$menu->harga : '') }}"
-                           placeholder="Contoh: 20000"
+                           placeholder="Contoh: 4200"
                            required
                            class="w-full px-4 py-3 rounded-2xl bg-[#E3EE9D] border border-[#477A25]/50 text-[#1F3D11] font-medium focus:outline-none focus:ring-2 focus:ring-[#2C5918]">
                 </div>
@@ -83,7 +83,7 @@
                            {{ old('is_recommended', $menu->is_recommended ?? false) ? 'checked' : '' }}
                            class="w-5 h-5 accent-[#2C5918] rounded cursor-pointer">
                     <label for="is_recommended" class="text-sm font-bold text-[#2C5918] cursor-pointer">
-                        Jadikan Menu Rekomendasi Utama (Tampil di Section Recommended Halaman Depan)
+                        Jadikan Menu Rekomendasi Utama
                     </label>
                 </div>
 

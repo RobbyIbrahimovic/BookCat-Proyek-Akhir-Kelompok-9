@@ -29,12 +29,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-[#477A25] text-[#E3EE9D] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6l3 3h10l3-3v11a3 3 0 01-3 3H7a3 3 0 01-3-3V6z"/>
-                        <circle cx="9.5" cy="13" r="1" fill="currentColor"/>
-                        <circle cx="14.5" cy="13" r="1" fill="currentColor"/>
-                    </svg>
+                <div class="w-10 h-10 flex items-center justify-center group-hover:scale-105 transition">
+                    <span class="text-2xl leading-none" aria-hidden="true">🍰</span>
                 </div>
                 <div>
                     <span class="font-brand text-2xl font-bold text-[#2C5918] tracking-tight">BookCat</span>
@@ -80,7 +76,7 @@
         <div class="rounded-3xl bg-[#2C5918] text-[#E3EE9D] px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 <h4 class="font-brand text-xl text-[#B5D352]">BookCat Bakery & Catering</h4>
-                <p class="text-xs text-[#E3EE9D]/80 mt-0.5">Panel Pengelola Katalog & Transaksi • Jl. Matcha Hijau No. 24, Jember</p>
+                <p class="text-xs text-[#E3EE9D]/80 mt-0.5">Panel Pengelola Katalog & Transaksi | Jalan Antah Berantah Entah Dimana No. 42</p>
             </div>
             <p class="text-xs text-[#E3EE9D]/75">© {{ date('Y') }} Kelompok 9 PWEB — Universitas Jember</p>
         </div>

@@ -7,11 +7,11 @@
     <div class="rounded-3xl bg-[#477A25] text-[#E3EE9D] p-6 sm:p-8 mb-8 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
             <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold border border-[#E3EE9D]/40 mb-3">
-                Signature Matcha & Pistachio Catering
+                Catering Kue dan Roti — BookCat
             </span>
             <h1 class="font-brand text-3xl sm:text-4xl text-[#E3EE9D]">Dashboard Pengelola BookCat</h1>
             <p class="text-sm sm:text-base text-[#E3EE9D]/90 mt-1.5 max-w-2xl">
-                Kelola katalog menu catering, tentukan menu rekomendasi utama di halaman depan, dan pantau status pesanan pelanggan secara real-time.
+                Kelola katalog menu catering dan tentukan menu rekomendasi utama di halaman depan.
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -27,7 +27,7 @@
     </div>
 
     {{-- ringkasan statistik --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
         <div class="rounded-3xl bg-[#B5D352] border border-[#477A25]/30 p-5">
             <p class="text-xs font-bold uppercase tracking-wider text-[#2C5918]/80">Total Katalog Menu</p>
             <p class="font-brand text-3xl text-[#2C5918] mt-1">{{ $stats['total_menu'] }} Item</p>
@@ -145,7 +145,6 @@
         </div>
     </section>
 
-    {{-- monitoring & update status pesanan msk --}}
     <section class="rounded-3xl bg-[#B5D352] border border-[#477A25]/40 p-6 sm:p-8 shadow-sm">
         <div class="mb-6">
             <h2 class="font-brand text-2xl sm:text-3xl text-[#2C5918]">Daftar Pesanan Masuk</h2>
@@ -156,57 +155,54 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-[#2C5918] text-[#E3EE9D] text-xs uppercase tracking-wider">
-                        <th class="py-3.5 px-4">ID Order</th>
+                        <th class="py-3.5 px-4">Order</th>
                         <th class="py-3.5 px-4">Pelanggan & Alamat</th>
-                        <th class="py-3.5 px-4">Jadwal & Slot Waktu</th>
-                        <th class="py-3.5 px-4">Total & Pembayaran</th>
-                        <th class="py-3.5 px-4">Update Status Pesanan</th>
+                        <th class="py-3.5 px-4">Jadwal</th>
+                        <th class="py-3.5 px-4">Rincian Menu</th>
+                        <th class="py-3.5 px-4">Pembayaran</th>
+                        <th class="py-3.5 px-4">Status Pengerjaan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#477A25]/20 text-sm">
                     @forelse($orders as $order)
                         <tr class="hover:bg-[#B5D352]/40 transition">
                             <td class="py-3.5 px-4 font-bold text-[#2C5918]">
-                                #BC-{{ str_pad($order->id_order, 4, '0', STR_PAD_LEFT) }}
+                                {{ $order->order_code }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <p class="font-bold text-[#2C5918]">{{ $order->user->nama_pengguna ?? 'Customer #' . $order->pengguna_id }}</p>
-                                <p class="text-xs text-[#1F3D11]/80 mt-0.5">{{ $order->alamat_pengiriman }}</p>
+                                <p class="font-bold text-[#2C5918]">{{ $order->user->name }}</p>
+                                <p class="text-xs text-[#1F3D11]/80 mt-0.5">{{ $order->phone }} · {{ $order->address }}</p>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <p class="font-semibold text-[#2C5918]">{{ \Carbon\Carbon::parse($order->tanggal_pengiriman)->format('d M Y') }}</p>
+                                <p class="font-semibold text-[#2C5918]">{{ $order->pickup_date->format('d M Y') }}</p>
                                 <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#477A25]/20 text-[#2C5918]">
-                                    {{ $order->slot_waktu }}
+                                    {{ $order->time_slot }}
                                 </span>
                             </td>
+                            <td class="py-3.5 px-4">
+                                @foreach($order->details as $detail)
+                                    <p class="text-xs text-[#2C5918]">{{ $detail->menu->nama_menu }} × {{ $detail->quantity }}</p>
+                                @endforeach
+                                <p class="font-bold text-[#2C5918] mt-1">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                            </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <p class="font-bold text-[#2C5918]">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</p>
-                                <p class="text-xs mt-0.5">
-                                    <span class="uppercase font-semibold">{{ $order->metode_pembayaran }}</span> •
-                                    <span class="font-bold {{ $order->status_pembayaran === 'paid' ? 'text-green-800' : 'text-amber-800' }}">
-                                        {{ strtoupper($order->status_pembayaran) }}
-                                    </span>
-                                </p>
+                                <p class="uppercase font-semibold">{{ $order->payment_method ?? 'Belum dibayar' }}</p>
+                                <span class="text-xs font-bold {{ $order->status === 'paid' ? 'text-green-800' : 'text-amber-800' }}">
+                                    {{ strtoupper($order->status) }}
+                                </span>
                             </td>
                             <td class="py-3.5 px-4">
-                                <form action="{{ route('admin.orders.updateStatus', $order->id_order) }}" method="POST" class="flex flex-wrap items-center gap-2">
+                                <form action="{{ route('admin.orders.updateStatus', $order) }}" method="POST" class="flex flex-wrap items-center gap-2">
                                     @csrf
                                     @method('PATCH')
 
-                                    <select name="status_pesanan"
+                                    <select name="fulfillment_status"
                                             class="px-3 py-1.5 rounded-full bg-white border border-[#477A25] text-xs font-semibold text-[#2C5918] focus:outline-none">
-                                        @foreach(['pending' => 'Pending', 'diproses' => 'Diproses', 'dikirim' => 'Dikirim', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $val => $label)
-                                            <option value="{{ $val }}" {{ $order->status_pesanan === $val ? 'selected' : '' }}>
+                                        @foreach(\App\Models\Order::FULFILLMENT_STATUS_LABELS as $val => $label)
+                                            <option value="{{ $val }}" {{ $order->fulfillment_status === $val ? 'selected' : '' }}>
                                                 {{ $label }}
                                             </option>
                                         @endforeach
-                                    </select>
-
-                                    <select name="status_pembayaran"
-                                            class="px-3 py-1.5 rounded-full bg-white border border-[#477A25] text-xs font-semibold text-[#2C5918] focus:outline-none">
-                                        <option value="unpaid" {{ $order->status_pembayaran === 'unpaid' ? 'selected' : '' }}>Unpaid</option>
-                                        <option value="paid" {{ $order->status_pembayaran === 'paid' ? 'selected' : '' }}>Paid</option>
-                                        <option value="failed" {{ $order->status_pembayaran === 'failed' ? 'selected' : '' }}>Failed</option>
                                     </select>
 
                                     <button type="submit"
@@ -218,7 +214,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-[#2C5918] font-medium">
+                            <td colspan="6" class="py-8 text-center text-[#2C5918] font-medium">
                                 Belum ada pesanan masuk dari pelanggan.
                             </td>
                         </tr>
@@ -226,5 +222,6 @@
                 </tbody>
             </table>
         </div>
+        <div class="mt-4">{{ $orders->links() }}</div>
     </section>
 @endsection

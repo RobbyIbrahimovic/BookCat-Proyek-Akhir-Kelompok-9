@@ -17,6 +17,14 @@
         </button>
     </div>
 
+    @if($errors->any())
+        <div class="no-print mb-6 rounded-2xl bg-red-100 p-4 text-sm text-red-900">
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
     {{-- form filter --}}
     <div class="no-print rounded-3xl bg-[#B5D352] border border-[#477A25]/40 p-6 mb-8">
         <form action="{{ route('admin.report') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
@@ -35,9 +43,9 @@
                 <select name="status_pembayaran"
                         class="w-full px-4 py-2.5 rounded-2xl bg-[#E3EE9D] border border-[#477A25]/50 text-sm font-semibold text-[#1F3D11]">
                     <option value="all" {{ $statusPembayaran === 'all' ? 'selected' : '' }}>Semua Status</option>
+                    <option value="pending" {{ $statusPembayaran === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
                     <option value="paid" {{ $statusPembayaran === 'paid' ? 'selected' : '' }}>Paid (Lunas)</option>
-                    <option value="unpaid" {{ $statusPembayaran === 'unpaid' ? 'selected' : '' }}>Unpaid</option>
-                    <option value="failed" {{ $statusPembayaran === 'failed' ? 'selected' : '' }}>Failed</option>
+                    <option value="cancelled" {{ $statusPembayaran === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                 </select>
             </div>
             <div>
@@ -45,8 +53,8 @@
                 <select name="metode_pembayaran"
                         class="w-full px-4 py-2.5 rounded-2xl bg-[#E3EE9D] border border-[#477A25]/50 text-sm font-semibold text-[#1F3D11]">
                     <option value="all" {{ $metodePembayaran === 'all' ? 'selected' : '' }}>Semua Metode</option>
-                    <option value="DANA" {{ $metodePembayaran === 'DANA' ? 'selected' : '' }}>DANA</option>
-                    <option value="GoPay" {{ $metodePembayaran === 'GoPay' ? 'selected' : '' }}>GoPay</option>
+                    <option value="dana" {{ $metodePembayaran === 'dana' ? 'selected' : '' }}>DANA</option>
+                    <option value="gopay" {{ $metodePembayaran === 'gopay' ? 'selected' : '' }}>GoPay</option>
                 </select>
             </div>
             <div class="flex gap-2">
@@ -84,58 +92,63 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-[#2C5918] text-[#E3EE9D] text-xs uppercase tracking-wider">
-                        <th class="py-3.5 px-4">No</th>
+                        <th class="py-3.5 px-4">No. / Kode Order</th>
                         <th class="py-3.5 px-4">Tanggal Order</th>
                         <th class="py-3.5 px-4">Pelanggan</th>
                         <th class="py-3.5 px-4">Rincian Item Menu</th>
                         <th class="py-3.5 px-4">Metode</th>
-                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4">Status Pembayaran</th>
+                        <th class="py-3.5 px-4">Status Pesanan</th>
                         <th class="py-3.5 px-4 text-right">Subtotal</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#477A25]/20 text-sm">
                     @forelse($orders as $index => $order)
                         <tr>
-                            <td class="py-3 px-4 font-semibold">{{ $index + 1 }}</td>
+                            <td class="py-3 px-4 font-semibold">
+                                {{ $index + 1 }}<br>
+                                <span class="text-xs">{{ $order->order_code }}</span>
+                            </td>
                             <td class="py-3 px-4 whitespace-nowrap">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                             <td class="py-3 px-4 font-bold text-[#2C5918]">
-                                {{ $order->user->nama_pengguna ?? 'Customer #' . $order->pengguna_id }}
+                                {{ $order->user->name }}
                             </td>
                             <td class="py-3 px-4">
                                 <ul class="list-disc list-inside text-xs space-y-0.5">
-                                    @forelse($order->orderDetails as $detail)
-                                        <li>{{ $detail->menu->nama_menu ?? 'Menu' }} ({{ $detail->kuantitas }}x)</li>
+                                    @forelse($order->details as $detail)
+                                        <li>{{ $detail->menu->nama_menu }} ({{ $detail->quantity }}x)</li>
                                     @empty
                                         <li class="italic text-[#2C5918]/70">Detail item tidak tersedia</li>
                                     @endforelse
                                 </ul>
                             </td>
-                            <td class="py-3 px-4 font-semibold uppercase">{{ $order->metode_pembayaran }}</td>
+                            <td class="py-3 px-4 font-semibold uppercase">{{ $order->payment_method ?? '—' }}</td>
                             <td class="py-3 px-4">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $order->status_pembayaran === 'paid' ? 'bg-green-800 text-white' : 'bg-amber-200 text-amber-900' }}">
-                                    {{ strtoupper($order->status_pembayaran) }}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $order->status === 'paid' ? 'bg-green-800 text-white' : 'bg-amber-200 text-amber-900' }}">
+                                    {{ strtoupper($order->status) }}
                                 </span>
                             </td>
+                            <td class="py-3 px-4">{{ \App\Models\Order::FULFILLMENT_STATUS_LABELS[$order->fulfillment_status] }}</td>
                             <td class="py-3 px-4 text-right font-bold text-[#2C5918] whitespace-nowrap">
-                                Rp {{ number_format($order->total_harga, 0, ',', '.') }}
+                                Rp {{ number_format($order->total_price, 0, ',', '.') }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-[#2C5918] font-medium">
+                            <td colspan="8" class="py-8 text-center text-[#2C5918] font-medium">
                                 Tidak ditemukan data transaksi pada filter periode tersebut.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
-                @if($orders->count() > 0)
+                @if($orders->isNotEmpty())
                     <tfoot>
                         <tr class="bg-[#477A25] text-[#E3EE9D] font-bold">
-                            <td colspan="6" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider">
-                                Total Keseluruhan Transaksi Terfilter:
+                            <td colspan="7" class="py-3.5 px-4 text-right uppercase text-xs tracking-wider">
+                                Total Nominal Pesanan Terfilter:
                             </td>
                             <td class="py-3.5 px-4 text-right text-base">
-                                Rp {{ number_format($orders->sum('total_harga'), 0, ',', '.') }}
+                                Rp {{ number_format($totalNominal, 0, ',', '.') }}
                             </td>
                         </tr>
                     </tfoot>
