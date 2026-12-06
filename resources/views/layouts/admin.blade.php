@@ -39,6 +39,24 @@
             background-color: #D7E4AA !important;
             border-color: #A9C27C !important;
         }
+        .overflow-x-auto {
+            scrollbar-width: thin;
+            scrollbar-color: #80B155 #E3EE9D;
+        }
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 9px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-track {
+            background: #E3EE9D;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            border: 2px solid #E3EE9D;
+            border-radius: 999px;
+            background: #80B155;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+            background: #498428;
+        }
         @media print {
             .no-print { display: none !important; }
             body { background-color: #FFFFFF !important; }
