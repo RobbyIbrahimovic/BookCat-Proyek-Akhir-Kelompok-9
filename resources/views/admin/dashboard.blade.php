@@ -174,7 +174,7 @@
                                 <p class="text-xs text-[#1F3D11]/80 mt-0.5">{{ $order->phone }} · {{ $order->address }}</p>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <p class="font-semibold text-[#2C5918]">{{ $order->pickup_date->format('d M Y') }}</p>
+                                <p class="font-semibold text-[#2C5918]">{{ $order->delivery_date->format('d M Y') }}</p>
                                 <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#477A25]/20 text-[#2C5918]">
                                     {{ $order->time_slot }}
                                 </span>

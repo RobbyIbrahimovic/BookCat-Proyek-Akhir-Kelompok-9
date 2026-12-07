@@ -24,7 +24,7 @@ class OrderCheckoutTest extends TestCase
             'quantity' => 3,
             'phone' => '081234567890',
             'address' => 'Jl. Kalimantan No. 37, Jember',
-            'pickup_date' => now()->addDay()->toDateString(),
+            'delivery_date' => now()->addDay()->toDateString(),
             'time_slot' => config('booking.slots')[0],
         ], $override);
     }
@@ -34,12 +34,14 @@ class OrderCheckoutTest extends TestCase
         $user = User::factory()->create();
         $menu = $this->menu();
 
-        $response = $this->actingAs($user)->post(route('orders.store'), $this->payload($menu, ['price' => 1]));
+        $payload = $this->payload($menu, ['price' => 1]);
+        $response = $this->actingAs($user)->post(route('orders.store'), $payload);
 
         $order = Order::firstOrFail();
         $response->assertRedirect(route('checkout.show', $order));
         $this->assertEquals(60000, $order->total_price);
         $this->assertSame('pending', $order->status);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'delivery_date' => $payload['delivery_date']]);
         $this->assertDatabaseHas('order_details', ['order_id' => $order->id, 'menu_id' => $menu->id_menu, 'quantity' => 3]);
     }
 
@@ -56,14 +58,14 @@ class OrderCheckoutTest extends TestCase
         $this->assertSame(1, Order::count());
     }
 
-    public function test_past_pickup_date_is_rejected(): void
+    public function test_past_delivery_date_is_rejected(): void
     {
         $user = User::factory()->create();
         $menu = $this->menu();
 
         $this->actingAs($user)
-            ->post(route('orders.store'), $this->payload($menu, ['pickup_date' => now()->subDay()->toDateString()]))
-            ->assertSessionHasErrors('pickup_date');
+            ->post(route('orders.store'), $this->payload($menu, ['delivery_date' => now()->subDay()->toDateString()]))
+            ->assertSessionHasErrors('delivery_date');
     }
 
     public function test_started_slots_are_unavailable_but_future_slots_remain_open(): void
@@ -98,7 +100,7 @@ class OrderCheckoutTest extends TestCase
         foreach ([0, 4] as $slotIndex) {
             $this->actingAs($user)
                 ->post(route('orders.store'), $this->payload($menu, [
-                    'pickup_date' => today()->toDateString(),
+                    'delivery_date' => today()->toDateString(),
                     'time_slot' => config('booking.slots')[$slotIndex],
                 ]))
                 ->assertSessionHasErrors('time_slot');
@@ -155,7 +157,7 @@ class OrderCheckoutTest extends TestCase
         $this->actingAs($user)->get(route('checkout.show', Order::firstOrFail()))
             ->assertOk()
             ->assertSee('Kue Pandan')
-            ->assertSee('Pengambilan')
+            ->assertSee('Jadwal pengiriman')
             ->assertSee('Batalkan Pesanan');
     }
 

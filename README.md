@@ -1,12 +1,12 @@
 # BookCat
 
-BookCat adalah aplikasi katalog dan pemesanan menu catering berbasis Laravel. Pelanggan dapat mencari menu, memilih jadwal pengambilan, membuat pesanan, dan mencoba simulasi pembayaran. Admin dapat mengelola menu, memantau pesanan, mengubah status pemenuhan, serta melihat laporan pendapatan.
+BookCat adalah aplikasi katalog dan pemesanan menu catering berbasis Laravel. Pelanggan dapat mencari menu, memilih jadwal pengiriman ke alamat, membuat pesanan, dan mencoba simulasi pembayaran. Admin dapat mengelola menu, memantau pesanan, mengubah status pemenuhan, serta melihat laporan pendapatan.
 
 ## Fitur
 
 - Katalog menu dengan pencarian dan filter menu rekomendasi.
-- Pemesanan berdasarkan tanggal dan slot pengambilan.
-- Pengecekan kapasitas slot pengambilan.
+- Pemesanan berdasarkan tanggal dan slot pengiriman.
+- Pengecekan kapasitas slot pengiriman.
 - Simulasi pembayaran DANA dan GoPay.
 - Pembatalan pesanan sebelum pembayaran.
 - Login pelanggan dan admin.
@@ -100,7 +100,7 @@ Seeding juga membuat data menu dan empat pesanan contoh dengan berbagai status.
 
 1. Buka `http://127.0.0.1:8000/catalog`.
 2. Cari atau pilih menu dari katalog.
-3. Isi jumlah, nomor telepon, alamat, tanggal, dan slot pengambilan.
+3. Isi jumlah, nomor telepon, alamat tujuan, tanggal, dan slot pengiriman.
 4. Lanjutkan ke halaman checkout.
 5. Pilih DANA atau GoPay dan isi nomor e-wallet serta PIN 6 digit.
 

@@ -80,14 +80,14 @@
       </div>
 
       <div class="om-field">
-        <label class="om-label" for="omDate">Tanggal pengambilan</label>
-        <input type="date" name="pickup_date" id="omDate" value="{{ old('pickup_date') }}"
+        <label class="om-label" for="omDate">Tanggal pengiriman</label>
+        <input type="date" name="delivery_date" id="omDate" value="{{ old('delivery_date') }}"
                min="{{ now()->toDateString() }}" max="{{ now()->addDays(config('booking.max_days_ahead'))->toDateString() }}">
-        @error('pickup_date')<div class="om-error">{{ $message }}</div>@enderror
+        @error('delivery_date')<div class="om-error">{{ $message }}</div>@enderror
       </div>
 
       <div class="om-field">
-        <label class="om-label">Jam pengambilan</label>
+        <label class="om-label">Jam pengiriman</label>
         <div class="om-slots" id="omSlots"><span class="om-hint">Pilih tanggal untuk melihat jam yang tersedia.</span></div>
         @error('time_slot')<div class="om-error">{{ $message }}</div>@enderror
       </div>

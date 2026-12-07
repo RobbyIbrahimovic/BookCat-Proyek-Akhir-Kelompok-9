@@ -257,7 +257,7 @@
       <div class="catalog-top">
         <div>
           <h1>Pemesanan Menu</h1>
-          <p style="font-size: 0.92rem; font-weight: 600;">Pilih menu, lalu tentukan tanggal dan jam pengambilan.</p>
+          <p style="font-size: 0.92rem; font-weight: 600;">Pilih menu, lalu tentukan tanggal dan jam pengiriman.</p>
         </div>
 
         <form action="{{ route('pemesanan') }}" method="GET" class="filter-form">

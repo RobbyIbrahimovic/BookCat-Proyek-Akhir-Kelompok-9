@@ -33,12 +33,12 @@ class OrderController extends Controller
         return view('pemesanan', ['menus' => $query->orderBy('id_menu')->get()]);
     }
 
-    /** Sisa kuota tiap jam pengambilan pada tanggal tertentu (dipakai modal via fetch). */
+    /** Sisa kuota tiap slot pengiriman pada tanggal tertentu (dipakai modal via fetch). */
     public function slots(Request $request): JsonResponse
     {
         $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
 
-        $booked = Order::whereDate('pickup_date', $request->date)
+        $booked = Order::whereDate('delivery_date', $request->date)
             ->whereIn('status', ['pending', 'paid'])
             ->selectRaw('time_slot, COUNT(*) as total')
             ->groupBy('time_slot')
@@ -68,7 +68,7 @@ class OrderController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:20'],
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\- ]{8,20}$/'],
             'address' => ['required', 'string', 'min:10', 'max:500'],
-            'pickup_date' => [
+            'delivery_date' => [
                 'required', 'date_format:Y-m-d',
                 'after_or_equal:today',
                 'before_or_equal:'.now()->addDays(config('booking.max_days_ahead'))->toDateString(),
@@ -77,7 +77,7 @@ class OrderController extends Controller
                 'required',
                 Rule::in(config('booking.slots')),
                 function ($attribute, $value, $fail) use ($request) {
-                    $date = $request->input('pickup_date');
+                    $date = $request->input('delivery_date');
 
                     if (
                         is_string($date)
@@ -86,7 +86,7 @@ class OrderController extends Controller
                         && in_array($value, config('booking.slots'), true)
                         && $this->slotHasStarted($value, $date)
                     ) {
-                        $fail('Slot pengambilan sudah dimulai. Pilih slot lain atau tanggal berikutnya.');
+                        $fail('Slot pengiriman sudah dimulai. Pilih slot lain atau tanggal berikutnya.');
                     }
                 },
             ],
@@ -94,7 +94,7 @@ class OrderController extends Controller
 
         $order = DB::transaction(function () use ($data, $request) {
             // Cek kuota di dalam transaksi supaya tidak overbooking
-            $used = Order::whereDate('pickup_date', $data['pickup_date'])
+            $used = Order::whereDate('delivery_date', $data['delivery_date'])
                 ->where('time_slot', $data['time_slot'])
                 ->whereIn('status', ['pending', 'paid'])
                 ->lockForUpdate()
@@ -113,7 +113,7 @@ class OrderController extends Controller
                 'order_code' => Order::generateCode(),
                 'phone' => $data['phone'],
                 'address' => $data['address'],
-                'pickup_date' => $data['pickup_date'],
+                'delivery_date' => $data['delivery_date'],
                 'time_slot' => $data['time_slot'],
                 'total_price' => $subtotal,
                 'status' => 'pending',

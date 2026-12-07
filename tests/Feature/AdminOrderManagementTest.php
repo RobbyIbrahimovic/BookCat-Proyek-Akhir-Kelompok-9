@@ -122,7 +122,7 @@ class AdminOrderManagementTest extends TestCase
             'order_code' => Order::generateCode(),
             'phone' => '081234567890',
             'address' => 'Jl. Kalimantan No. 37, Jember',
-            'pickup_date' => now()->addDay()->toDateString(),
+            'delivery_date' => now()->addDay()->toDateString(),
             'time_slot' => config('booking.slots')[0],
             'total_price' => 10000 * $quantity,
             'status' => 'pending',

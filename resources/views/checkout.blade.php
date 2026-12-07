@@ -590,8 +590,8 @@
               Menunggu pembayaran
             @endif
           </dd>
-          <dt>Pengambilan</dt>
-          <dd>{{ $order->pickup_date->translatedFormat('l, d F Y') }}, {{ $order->time_slot }}</dd>
+          <dt>Jadwal pengiriman</dt>
+          <dd>{{ $order->delivery_date->translatedFormat('l, d F Y') }}, {{ $order->time_slot }}</dd>
           <dt>Telepon</dt>
           <dd>{{ $order->phone }}</dd>
           <dt>Alamat</dt>

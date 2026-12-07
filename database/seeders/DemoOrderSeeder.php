@@ -21,7 +21,7 @@ class DemoOrderSeeder extends Seeder
         $customer = User::where('email', 'customer@bookcat.test')->firstOrFail();
 
         $this->seedOrder($customer, 'BC-Demo-01', [
-            'pickup_date' => now()->addDay()->toDateString(),
+            'delivery_date' => now()->addDay()->toDateString(),
             'time_slot' => config('booking.slots')[0],
             'status' => 'pending',
             'fulfillment_status' => 'pending',
@@ -33,7 +33,7 @@ class DemoOrderSeeder extends Seeder
         ]);
 
         $this->seedOrder($customer, 'BC-Demo-02', [
-            'pickup_date' => now()->addDay()->toDateString(),
+            'delivery_date' => now()->addDay()->toDateString(),
             'time_slot' => config('booking.slots')[1],
             'status' => 'paid',
             'fulfillment_status' => 'diproses',
@@ -45,7 +45,7 @@ class DemoOrderSeeder extends Seeder
         ]);
 
         $this->seedOrder($customer, 'BC-Demo-03', [
-            'pickup_date' => now()->subDay()->toDateString(),
+            'delivery_date' => now()->subDay()->toDateString(),
             'time_slot' => config('booking.slots')[2],
             'status' => 'paid',
             'fulfillment_status' => 'selesai',
@@ -54,18 +54,6 @@ class DemoOrderSeeder extends Seeder
             'paid_at' => now(),
         ], [
             ['menu' => 'Donat', 'quantity' => 2],
-        ]);
-
-        $this->seedOrder($customer, 'BC-Demo-04', [
-            'pickup_date' => now()->addDays(2)->toDateString(),
-            'time_slot' => config('booking.slots')[3],
-            'status' => 'pending',
-            'fulfillment_status' => 'dibatalkan',
-            'payment_method' => null,
-            'payment_reference' => null,
-            'paid_at' => null,
-        ], [
-            ['menu' => 'Kue Bikang', 'quantity' => 1],
         ]);
     }
 

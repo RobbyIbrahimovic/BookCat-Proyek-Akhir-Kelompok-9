@@ -19,12 +19,12 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'user_id', 'order_code', 'phone', 'address', 'pickup_date', 'time_slot',
+        'user_id', 'order_code', 'phone', 'address', 'delivery_date', 'time_slot',
         'total_price', 'status', 'fulfillment_status', 'payment_method', 'payment_reference', 'paid_at',
     ];
 
     protected $casts = [
-        'pickup_date' => 'date',
+        'delivery_date' => 'date',
         'paid_at' => 'datetime',
         'total_price' => 'decimal:2',
     ];
