@@ -13,6 +13,10 @@ class AdminMenuController extends Controller
     public function index(Request $request): View
     {
         $search = $request->query('search');
+        $validated = $request->validate([
+            'order_search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $orderSearch = trim($validated['order_search'] ?? '');
 
         $menus = Menu::when($search, function ($query, $search) {
             $query->where('nama_menu', 'like', "%{$search}%")
@@ -24,6 +28,19 @@ class AdminMenuController extends Controller
             ->withQueryString();
 
         $orders = Order::with(['user', 'details.menu'])
+            ->when($orderSearch !== '', function ($query) use ($orderSearch) {
+                $pattern = "%{$orderSearch}%";
+
+                $query->where(function ($query) use ($pattern) {
+                    $query->where('order_code', 'like', $pattern)
+                        ->orWhere('phone', 'like', $pattern)
+                        ->orWhere('address', 'like', $pattern)
+                        ->orWhereHas('user', function ($query) use ($pattern) {
+                            $query->where('name', 'like', $pattern)
+                                ->orWhere('email', 'like', $pattern);
+                        });
+                });
+            })
             ->latest()
             ->paginate(10, ['*'], 'orders_page')
             ->withQueryString();
@@ -35,7 +52,7 @@ class AdminMenuController extends Controller
             'total_pendapatan' => Order::where('status', 'paid')->sum('total_price'),
         ];
 
-        return view('admin.dashboard', compact('menus', 'orders', 'stats', 'search'));
+        return view('admin.dashboard', compact('menus', 'orders', 'stats', 'search', 'orderSearch'));
     }
 
     public function create()

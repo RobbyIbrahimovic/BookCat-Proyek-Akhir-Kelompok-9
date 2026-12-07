@@ -58,6 +58,9 @@
 
             {{-- form pencarian --}}
             <form action="{{ route('admin.dashboard') }}" method="GET" class="flex items-center gap-2">
+                @if($orderSearch)
+                    <input type="hidden" name="order_search" value="{{ $orderSearch }}">
+                @endif
                 <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama menu..."
                        class="px-4 py-2 rounded-full bg-[#E3EE9D] border border-[#477A25]/40 text-sm text-[#1F3D11] placeholder-[#2C5918]/60 focus:outline-none focus:ring-2 focus:ring-[#2C5918]">
                 <button type="submit" class="px-5 py-2 rounded-full bg-[#477A25] text-[#E3EE9D] text-sm font-semibold hover:bg-[#2C5918] transition">
@@ -151,6 +154,26 @@
             <p class="text-sm text-[#2C5918]/85">Perbarui status pengerjaan catering dan pengiriman pelanggan sesuai jadwal slot waktu.</p>
         </div>
 
+        <form action="{{ route('admin.dashboard') }}" method="GET" class="mb-4 flex flex-wrap items-center gap-2">
+            @if($search)
+                <input type="hidden" name="search" value="{{ $search }}">
+            @endif
+            <label for="order-search" class="sr-only">Cari pesanan masuk</label>
+            <input id="order-search" type="search" name="order_search" value="{{ $orderSearch }}"
+                   placeholder="Kode order, nama, telepon, alamat..."
+                   class="w-full sm:w-80 px-4 py-2 rounded-full bg-[#E3EE9D] border border-[#477A25]/40 text-sm text-[#1F3D11] placeholder-[#2C5918]/60 focus:outline-none focus:ring-2 focus:ring-[#2C5918]">
+            <button type="submit"
+                    class="px-5 py-2 rounded-full bg-[#477A25] text-[#E3EE9D] text-sm font-semibold hover:bg-[#2C5918] transition">
+                Cari Pesanan
+            </button>
+            @if($orderSearch)
+                <a href="{{ route('admin.dashboard', $search ? ['search' => $search] : []) }}"
+                   class="text-xs font-bold text-[#2C5918] underline">
+                    Reset
+                </a>
+            @endif
+        </form>
+
         <div class="overflow-x-auto rounded-2xl bg-[#E3EE9D]/90 border border-[#477A25]/30">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -215,7 +238,11 @@
                     @empty
                         <tr>
                             <td colspan="6" class="py-8 text-center text-[#2C5918] font-medium">
-                                Belum ada pesanan masuk dari pelanggan.
+                                @if($orderSearch)
+                                    Tidak ditemukan pesanan yang cocok dengan pencarian.
+                                @else
+                                    Belum ada pesanan masuk dari pelanggan.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

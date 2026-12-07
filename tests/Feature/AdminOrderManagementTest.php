@@ -67,6 +67,42 @@ class AdminOrderManagementTest extends TestCase
             ->assertSee('Menu Uji');
     }
 
+    public function test_admin_can_search_orders_by_code_and_customer_details(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $customer = User::factory()->create([
+            'name' => 'Rina Searchable',
+            'email' => 'rina-searchable@example.test',
+        ]);
+        $matchingOrder = $this->createOrder($customer, [
+            'order_code' => 'BC-SEARCH-123',
+            'phone' => '081211122233',
+            'address' => 'Jl. Melati TestSearch No. 9',
+        ]);
+        $otherOrder = $this->createOrder(User::factory()->create([
+            'name' => 'Customer Lain',
+            'email' => 'lain@example.test',
+        ]), [
+            'order_code' => 'BC-OTHER-456',
+            'phone' => '089999999999',
+            'address' => 'Jl. Mawar No. 1',
+        ]);
+
+        foreach ([
+            'BC-SEARCH-123',
+            'Rina Searchable',
+            '081211122233',
+            'Jl. Melati TestSearch',
+            'rina-searchable@example.test',
+        ] as $term) {
+            $this->actingAs($admin)
+                ->get(route('admin.dashboard', ['order_search' => $term]))
+                ->assertOk()
+                ->assertSee($matchingOrder->order_code)
+                ->assertDontSee($otherOrder->order_code);
+        }
+    }
+
     public function test_sales_report_filters_by_payment_status_and_method(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

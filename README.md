@@ -11,6 +11,7 @@ BookCat adalah aplikasi katalog dan pemesanan menu catering berbasis Laravel. Pe
 - Pembatalan pesanan sebelum pembayaran.
 - Login pelanggan dan admin.
 - Dashboard admin untuk mengelola menu dan pesanan.
+- Pencarian pesanan admin berdasarkan kode order, nama/email pelanggan, telepon, dan alamat.
 - Laporan pesanan, pendapatan, dan status pemenuhan.
 - Data demo untuk akun, menu, dan pesanan.
 
