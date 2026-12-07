@@ -81,17 +81,6 @@ Catatan: `.env.example` menggunakan SQLite. Pastikan file `database/database.sql
 New-Item -ItemType File -Path database/database.sqlite -Force
 ```
 
-Untuk konfigurasi MySQL Laragon, ubah pengaturan database di `.env`:
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=bookcat
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
 Buat database `bookcat` di Laragon terlebih dahulu.
 
 ## Akun Demo
